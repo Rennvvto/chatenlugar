@@ -118,3 +118,12 @@ Habilitar un producto real y ejecutar una compra controlada de bajo monto para v
   - Todas muestran "MAYOR INFORMACIÓN EN LA SEGUNDA FASE", como el dibujo.
   - La primera opción ahora dice "CONCEPTOS INSTANTE".
 - Pendiente de definición: qué hace elegir un billete, qué muestra cada opción del backoffice en la segunda fase, y de dónde salen las campañas afines del deslizador.
+
+## Ajuste de acceso y tarjetas coleccionables solicitado por el CEO (28 de noviembre de 2026)
+
+- Rama: `feat-ceo-access-and-cards` (PR pendiente de apertura).
+- Acceso: INGRESAR y CREAR USUARIO continúan en `/crear-usuario` después de autenticar o registrar a la persona. La pantalla informa validación, creación y errores sin cambiar el diseño del PDF.
+- Idioma: los textos nuevos usan español con tildes y ñ; no se sustituyen por texto sin acentos.
+- Crear usuario: las cinco tarjetas coleccionables en blanco del segundo paso son seleccionables. Solo una tarjeta puede quedar elegida, la selección se conserva durante el flujo y no se puede avanzar sin elegir una.
+- Persistencia pendiente: lugar, tarjeta y monto siguen en `sessionStorage` porque la API todavía no tiene un modelo aprobado para guardar los datos del flujo de creación. No se presentan como datos persistidos ni se inventa una entidad de negocio.
+- Validaciones: `npm run build`, `node --check server/index.js`, comprobación HTTP local de `/ingresar` y `/crear-usuario/2`, revisión de diff y detector visual de Impeccable superados localmente.

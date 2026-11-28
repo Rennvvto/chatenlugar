@@ -24,6 +24,13 @@ const cardColumns = (y) => [[298.09, y, 13.46, '=3'], [561.09, y, 13.46, '=4'], 
 const noteLines = (x, y, lines) => lines.map((line, index) => [x, y + index * 16.15, 13.46, line])
 const PRODUCTS_NOTE = ['ACA PONER TODOS', 'LOS PRODUCTOS QUE', 'SON POLERAS TEMATICAS', 'COLECCIONABLES', 'DE AMAROESTUDIO.CL']
 const ARROWS = { back: [186.8, 577.65], next: [935.8, 577.65] }
+const CARD_CHOICES = [
+  { id: 'tarjeta-1', label: 'Tarjeta coleccionable 1', x: 277.5, y: 373.5, w: 97.74, h: 131.35 },
+  { id: 'tarjeta-2', label: 'Tarjeta coleccionable 2', x: 382.5, y: 373.54, w: 98.28, h: 132.07 },
+  { id: 'tarjeta-3', label: 'Tarjeta coleccionable 3', x: 485.22, y: 373.99, w: 98.28, h: 132.07 },
+  { id: 'tarjeta-4', label: 'Tarjeta coleccionable 4', x: 589.5, y: 373.5, w: 98.22, h: 132 },
+  { id: 'tarjeta-5', label: 'Tarjeta coleccionable 5', x: 693.06, y: 373.5, w: 98.22, h: 132 },
+]
 const BLACK_BARS = ['#000', '#000', '#000', '#000', '#000']
 const CAMPAIGN_BARS = ['#000', '#000', '#afafaf', '#000', '#000']
 // Textos escritos dentro de las barras de UNIVERSOS DE INFORMACION, en la posicion dibujada: [x, y de la base, texto, color].
@@ -201,11 +208,36 @@ function Bars({ x, y, colors, labels = [] }) {
   )
 }
 
+// Una sola tarjeta puede quedar elegida. La selección se conserva durante el flujo,
+// igual que el lugar y el monto, mientras se define su persistencia en la API.
+function CardPicker({ selectedId, onSelect }) {
+  return (
+    <div className="lg-card-picker" role="group" aria-label="Selecciona una tarjeta coleccionable">
+      {CARD_CHOICES.map((card) => {
+        const selected = selectedId === card.id
+        return (
+          <button
+            key={card.id}
+            className={`lg-card-choice ${selected ? 'is-selected' : ''}`}
+            type="button"
+            style={{ left: card.x - 3, top: card.y - 3, width: card.w + 6, height: card.h + 6 }}
+            aria-pressed={selected}
+            aria-label={`${card.label}${selected ? ', seleccionada' : ''}`}
+            onClick={() => onSelect(card.id)}
+          />
+        )
+      })}
+    </div>
+  )
+}
+
 // INGRESAR > CREAR USUARIO: creacion paso a paso. Las flechas < y > avanzan y retroceden, GUARDAR guarda lo elegido
 // y sigue al paso siguiente; al terminar el ultimo se llega al backoffice del usuario (/usuario).
 export default function IngresarScreen() {
   const [step, setStep] = useState(stepFromPath)
   const [amount, setAmount] = useState(() => readFlow().amount ?? '')
+  const [cardId, setCardId] = useState(() => readFlow().cardId ?? '')
+  const [cardNotice, setCardNotice] = useState('')
 
   useEffect(() => {
     const onPop = () => setStep(stepFromPath())
@@ -220,8 +252,18 @@ export default function IngresarScreen() {
   }
 
   const saveAndContinue = () => {
-    saveFlow({ amount })
+    if (step === 2 && !cardId) {
+      setCardNotice('Selecciona una tarjeta coleccionable antes de continuar.')
+      return
+    }
+    saveFlow({ amount, cardId })
     goTo(step + 1)
+  }
+
+  const chooseCard = (nextCardId) => {
+    setCardId(nextCardId)
+    setCardNotice('')
+    saveFlow({ cardId: nextCardId })
   }
 
   const current = STEPS[step - 1]
@@ -230,6 +272,8 @@ export default function IngresarScreen() {
       <Anchor side="center">
         <Scene key={step} src={current.art} alt={current.alt} images={current.images} texts={current.texts} />
         {current.places && <PlacePicker />}
+        {step === 2 && <CardPicker selectedId={cardId} onSelect={chooseCard} />}
+        {step === 2 && cardNotice && <p className="lg-card-notice" role="status" aria-live="polite">{cardNotice}</p>}
         {current.bars?.map(([x, y, colors, labels]) => <Bars key={`${step}-${x}`} x={x} y={y} colors={colors} labels={labels} />)}
         {current.amount && (
           <>
@@ -239,7 +283,7 @@ export default function IngresarScreen() {
         )}
         {current.save && <WordButton x={current.save[0]} y={current.save[1]} w={current.save[2]} label="Guardar" onClick={saveAndContinue} />}
         {current.back && <ArrowButton x={current.back[0]} y={current.back[1]} label="Paso anterior" onClick={() => goTo(step - 1)} />}
-        <ArrowButton x={current.next[0]} y={current.next[1]} label="Paso siguiente" onClick={() => goTo(step + 1)} />
+        <ArrowButton x={current.next[0]} y={current.next[1]} label="Paso siguiente" onClick={saveAndContinue} />
         <SearchBar key={`buscar-${step}`} x={281.6} y={81.5} placeholder="CONCEPTO INSTANTE" alwaysOpen={Boolean(current.openSearch)} />
       </Anchor>
     </LugarShell>
