@@ -18,8 +18,10 @@ export default function AccessScreen() {
   const emailRef = useRef(null)
   const passwordRef = useRef(null)
   const [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState('')
 
   const warn = (input, message) => {
+    setFeedback(message)
     input.setCustomValidity(message)
     input.reportValidity()
   }
@@ -29,12 +31,15 @@ export default function AccessScreen() {
     const password = passwordRef.current
     email.setCustomValidity('')
     password.setCustomValidity('')
+    setFeedback('')
     if (busy || !email.reportValidity() || !password.reportValidity()) return
     if (creating && password.value.length < MIN_PASSWORD) return warn(password, `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`)
     setBusy(true)
+    setFeedback(creating ? 'Creando usuario...' : 'Validando acceso...')
     try {
       if (creating) await register({ name: nameFromEmail(email.value), email: email.value, password: password.value })
       else await login({ email: email.value, password: password.value })
+      // Ambos caminos continúan en Crear usuario, como definió el CEO.
       window.location.assign('/crear-usuario')
     } catch (error) {
       warn(email, error.message)
@@ -47,10 +52,11 @@ export default function AccessScreen() {
       <Anchor side="center">
         <Scene src={acceso} alt="Acceso de usuario" texts={TEXTS} />
         <form onSubmit={(event) => { event.preventDefault(); submit(false) }}>
-          <input ref={emailRef} className="lg-access-input" style={{ top: 338 }} type="email" required autoComplete="email" aria-label="Usuario (correo)" onInput={(event) => event.currentTarget.setCustomValidity('')} />
-          <input ref={passwordRef} className="lg-access-input" style={{ top: 390 }} type="password" required autoComplete="current-password" aria-label="Contraseña" onInput={(event) => event.currentTarget.setCustomValidity('')} />
+          <input ref={emailRef} className="lg-access-input" style={{ top: 338 }} type="email" required autoComplete="email" aria-describedby="access-feedback" aria-label="Usuario (correo)" onInput={(event) => { event.currentTarget.setCustomValidity(''); setFeedback('') }} />
+          <input ref={passwordRef} className="lg-access-input" style={{ top: 390 }} type="password" required autoComplete="current-password" aria-describedby="access-feedback" aria-label="Contraseña" onInput={(event) => { event.currentTarget.setCustomValidity(''); setFeedback('') }} />
           <button type="submit" hidden />
         </form>
+        <p id="access-feedback" className="lg-access-feedback" role="status" aria-live="polite">{feedback}</p>
         <WordButton x={545.12} y={482.8} w={53.54} label="Ingresar" onClick={() => submit(false)} />
         <WordButton x={646.12} y={482.8} w={86.02} label="Crear usuario" onClick={() => submit(true)} />
         <SearchBar x={281.6} y={81.5} placeholder="CONCEPTO INSTANTE" />
