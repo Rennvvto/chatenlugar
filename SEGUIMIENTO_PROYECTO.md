@@ -121,7 +121,7 @@ Habilitar un producto real y ejecutar una compra controlada de bajo monto para v
 
 ## Ajuste de acceso y tarjetas coleccionables solicitado por el CEO (28 de noviembre de 2026)
 
-- Rama: `feat-ceo-access-and-cards` (PR pendiente de apertura).
+- Rama: `feat-ceo-access-and-cards`, commit `f2a653c`, [PR #28](https://github.com/Rennvvto/chatenlugar/pull/28) abierto y listo para integrar; GitHub no reporta controles automáticos en esta rama.
 - Acceso: INGRESAR y CREAR USUARIO continúan en `/crear-usuario` después de autenticar o registrar a la persona. La pantalla informa validación, creación y errores sin cambiar el diseño del PDF.
 - Idioma: los textos nuevos usan español con tildes y ñ; no se sustituyen por texto sin acentos.
 - Crear usuario: las cinco tarjetas coleccionables en blanco del segundo paso son seleccionables. Solo una tarjeta puede quedar elegida, la selección se conserva durante el flujo y no se puede avanzar sin elegir una.
