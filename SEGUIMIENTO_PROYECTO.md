@@ -121,9 +121,11 @@ Habilitar un producto real y ejecutar una compra controlada de bajo monto para v
 
 ## Ajuste de acceso y tarjetas coleccionables solicitado por el CEO (28 de noviembre de 2026)
 
-- Rama: `feat-ceo-access-and-cards`, commit `f2a653c`, [PR #28](https://github.com/Rennvvto/chatenlugar/pull/28) abierto y listo para integrar; GitHub no reporta controles automáticos en esta rama.
+- Rama: `feat-ceo-access-and-cards`, commits `f2a653c` y `94066c5`, [PR #28](https://github.com/Rennvvto/chatenlugar/pull/28) fusionado en `main` (`ddd0228`). GitHub no reportó controles automáticos en esa rama.
 - Acceso: INGRESAR y CREAR USUARIO continúan en `/crear-usuario` después de autenticar o registrar a la persona. La pantalla informa validación, creación y errores sin cambiar el diseño del PDF.
 - Idioma: los textos nuevos usan español con tildes y ñ; no se sustituyen por texto sin acentos.
 - Crear usuario: las cinco tarjetas coleccionables en blanco del segundo paso son seleccionables. Solo una tarjeta puede quedar elegida, la selección se conserva durante el flujo y no se puede avanzar sin elegir una.
 - Persistencia pendiente: lugar, tarjeta y monto siguen en `sessionStorage` porque la API todavía no tiene un modelo aprobado para guardar los datos del flujo de creación. No se presentan como datos persistidos ni se inventa una entidad de negocio.
 - Validaciones: `npm run build`, `node --check server/index.js`, comprobación HTTP local de `/ingresar` y `/crear-usuario/2`, revisión de diff y detector visual de Impeccable superados localmente.
+- Despliegue: Railway `ebc58cbb-b6b7-4842-92a2-24378251812d` exitoso. `https://api-production-abc38.up.railway.app/ingresar`, `/crear-usuario/2` y `/api/health` responden `200`; la salud confirma PostgreSQL conectado.
+- Dominio: Railway lista `www.chatenlugar.cl` como dominio personalizado, pero el 28 de noviembre respondió `404` desde Internet. Se deja pendiente revisar el DNS o proxy del dominio cuando se autorice esa etapa; no se modificó ninguna configuración externa.
