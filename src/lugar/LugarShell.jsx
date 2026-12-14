@@ -197,7 +197,7 @@ export default function LugarShell({ campaignsOpen = false, children }) {
         {menuOpen && <CampaignMenu />}
         <button className="lg-brand" type="button" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
           <Logo color="#000a11" x={24.3} y={8} />
-          <Text x={65.77} y={27.29} size={12.13} bold>CAMPANAS</Text>
+          <Text x={65.77} y={27.29} size={12.13} bold>CAMPAÑAS</Text>
         </button>
       </Anchor>
       <Anchor side="right">

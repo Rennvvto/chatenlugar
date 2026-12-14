@@ -22,8 +22,14 @@ import poleraTiendaTres from './assets/polera-tienda-3.jpg'
 const SELECTED_CARDS = [521.09, 303.74, 13.46, '=3  |  =4  |  =5']
 const cardColumns = (y) => [[298.09, y, 13.46, '=3'], [561.09, y, 13.46, '=4'], [823.09, y, 13.46, '=5']]
 const noteLines = (x, y, lines) => lines.map((line, index) => [x, y + index * 16.15, 13.46, line])
-const PRODUCTS_NOTE = ['ACA PONER TODOS', 'LOS PRODUCTOS QUE', 'SON POLERAS TEMATICAS', 'COLECCIONABLES', 'DE AMAROESTUDIO.CL']
+const PRODUCTS_NOTE = ['ACÁ PONER TODOS', 'LOS PRODUCTOS QUE', 'SON POLERAS TEMÁTICAS', 'COLECCIONABLES', 'DE AMAROESTUDIO.CL']
 const ARROWS = { back: [186.8, 577.65], next: [935.8, 577.65] }
+// Tarjetas coleccionables en blanco del primer paso (=3, =4, =5): el CEO pidio que se puedan seleccionar.
+const BLANK_CARD_CHOICES = [
+  { id: 'en-blanco-3', label: 'Tarjeta coleccionable en blanco =3', x: 190.5, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
+  { id: 'en-blanco-4', label: 'Tarjeta coleccionable en blanco =4', x: 458.03, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
+  { id: 'en-blanco-5', label: 'Tarjeta coleccionable en blanco =5', x: 725.56, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
+]
 const CARD_CHOICES = [
   { id: 'tarjeta-1', label: 'Tarjeta coleccionable 1', x: 277.5, y: 373.5, w: 97.74, h: 131.35 },
   { id: 'tarjeta-2', label: 'Tarjeta coleccionable 2', x: 382.5, y: 373.54, w: 98.28, h: 132.07 },
@@ -39,19 +45,26 @@ const UNIVERSE_LABELS = [
   [220.87, 18.81, 'A', '#000'],
   [21.11, 34.96, 'TEXTO\\', '#000'],
   [21.11, 51.12, 'CADA CONJUNTO DE TEXTOS', '#fff'],
-  [21.11, 83.42, 'CADA RECTANGULO ES UNA CAMPA', '#fff'],
+  [21.11, 83.42, 'CADA RECTÁNGULO ES UNA CAMPA', '#fff'],
   [21.11, 131.88, 'TEXTO O CONCEPTO INSTANTE', '#fff'],
 ]
-const ALSO_LABELS = [18.81, 50.81, 86.81, 126.82, 162.82].map((y) => [16.11, y, 'TAMBIEN', '#fff'])
+const ALSO_LABELS = [18.81, 50.81, 86.81, 126.82, 162.82].map((y) => [16.11, y, 'TAMBIÉN', '#fff'])
 
 // Un paso por pagina del PDF, en el orden de la lista tabulada (>SELECCIONAR LUGAR ... >CREAR HEXAGONO).
 // save es la palabra GUARDAR dibujada en el panel: [x, y, ancho].
 const STEPS = [
-  { art: pasoLugar, alt: 'Seleccionar lugar o inscribir lugar', places: true, next: [943.8, 611.65] },
+  {
+    art: pasoLugar,
+    alt: 'Seleccionar lugar o inscribir lugar',
+    places: true,
+    cards: { key: 'blankCardId', choices: BLANK_CARD_CHOICES, label: 'Selecciona una tarjeta coleccionable en blanco', notice: 'Selecciona una tarjeta coleccionable en blanco antes de continuar.', noticeAt: [190.5, 593, 759.06] },
+    next: [943.8, 611.65],
+  },
   {
     art: pasoDiccionario,
     alt: 'Selecciona la tarjeta coleccionable que sea de interés del mazo temático',
     images: [[tarjetaUno, 277.5, 373.5, 97.74, 131.35], [tarjetaDos, 382.5, 373.54, 98.28, 132.07], [tarjetaTres, 485.22, 373.99, 98.28, 132.07], [tarjetaCuatro, 589.5, 373.5, 98.22, 132], [tarjetaCinco, 693.06, 373.5, 98.22, 132]],
+    cards: { key: 'cardId', choices: CARD_CHOICES, label: 'Selecciona una tarjeta coleccionable', notice: 'Selecciona una tarjeta coleccionable antes de continuar.', noticeAt: [277, 525, 514] },
     back: [194.8, 576.65],
     next: [943.8, 576.65],
     save: [820.05, 583.35, 56.2],
@@ -78,7 +91,7 @@ const STEPS = [
   {
     art: pasoCampana,
     alt: 'Adherir a campaña',
-    texts: [SELECTED_CARDS, ...noteLines(244.8, 535.64, ['SCROLL INFINITO CON', 'CAMPANAS CREADAS']), ...noteLines(801.8, 394.65, PRODUCTS_NOTE), [486.3, 360.15, 13.46, 'DRAG AND DROP']],
+    texts: [SELECTED_CARDS, ...noteLines(244.8, 535.64, ['SCROLL INFINITO CON', 'CAMPAÑAS CREADAS']), ...noteLines(801.8, 394.65, PRODUCTS_NOTE), [486.3, 360.15, 13.46, 'DRAG AND DROP']],
     bars: [[197.5, 348.5, CAMPAIGN_BARS]],
     save: [795.05, 569.35, 42.91],
     ...ARROWS,
@@ -103,7 +116,7 @@ const STEPS = [
       [270.01, 434.07, 9.85, 'Y :'],
       [809.58, 385.01, 8.66, 'ESQUIRLA'],
       [783.8, 501.64, 13.46, 'GUARDAR MONTO'],
-      [244.8, 508.64, 13.46, 'DEFINIR UN MONTO PARA MINADO A TRAVES DE ESQUIRLA'],
+      [244.8, 508.64, 13.46, 'DEFINIR UN MONTO PARA MINADO A TRAVÉS DE ESQUIRLA'],
     ],
     amount: true,
     openSearch: true,
@@ -210,17 +223,17 @@ function Bars({ x, y, colors, labels = [] }) {
 
 // Una sola tarjeta puede quedar elegida. La selección se conserva durante el flujo,
 // igual que el lugar y el monto, mientras se define su persistencia en la API.
-function CardPicker({ selectedId, onSelect }) {
+function CardPicker({ choices, label, selectedId, onSelect }) {
   return (
-    <div className="lg-card-picker" role="group" aria-label="Selecciona una tarjeta coleccionable">
-      {CARD_CHOICES.map((card) => {
+    <div className="lg-card-picker" role="group" aria-label={label}>
+      {choices.map((card) => {
         const selected = selectedId === card.id
         return (
           <button
             key={card.id}
             className={`lg-card-choice ${selected ? 'is-selected' : ''}`}
             type="button"
-            style={{ left: card.x - 3, top: card.y - 3, width: card.w + 6, height: card.h + 6 }}
+            style={{ left: card.x - 3, top: card.y - 3, width: card.w + 6, height: card.h + 6, borderRadius: card.radius && card.radius + 3 }}
             aria-pressed={selected}
             aria-label={`${card.label}${selected ? ', seleccionada' : ''}`}
             onClick={() => onSelect(card.id)}
@@ -236,7 +249,7 @@ function CardPicker({ selectedId, onSelect }) {
 export default function IngresarScreen() {
   const [step, setStep] = useState(stepFromPath)
   const [amount, setAmount] = useState(() => readFlow().amount ?? '')
-  const [cardId, setCardId] = useState(() => readFlow().cardId ?? '')
+  const [cards, setCards] = useState(() => ({ blankCardId: readFlow().blankCardId ?? '', cardId: readFlow().cardId ?? '' }))
   const [cardNotice, setCardNotice] = useState('')
 
   useEffect(() => {
@@ -248,32 +261,37 @@ export default function IngresarScreen() {
   const goTo = (next) => {
     if (next > STEPS.length) return window.location.assign('/usuario')
     window.history.pushState(null, '', next === 1 ? '/crear-usuario' : `/crear-usuario/${next}`)
+    setCardNotice('')
     setStep(next)
   }
 
+  const current = STEPS[step - 1]
+
   const saveAndContinue = () => {
-    if (step === 2 && !cardId) {
-      setCardNotice('Selecciona una tarjeta coleccionable antes de continuar.')
+    if (current.cards && !cards[current.cards.key]) {
+      setCardNotice(current.cards.notice)
       return
     }
-    saveFlow({ amount, cardId })
+    saveFlow({ amount, ...cards })
+    setCardNotice('')
     goTo(step + 1)
   }
 
-  const chooseCard = (nextCardId) => {
-    setCardId(nextCardId)
+  const chooseCard = (key, nextCardId) => {
+    setCards((selected) => ({ ...selected, [key]: nextCardId }))
     setCardNotice('')
-    saveFlow({ cardId: nextCardId })
+    saveFlow({ [key]: nextCardId })
   }
 
-  const current = STEPS[step - 1]
   return (
     <LugarShell>
       <Anchor side="center">
         <Scene key={step} src={current.art} alt={current.alt} images={current.images} texts={current.texts} />
         {current.places && <PlacePicker />}
-        {step === 2 && <CardPicker selectedId={cardId} onSelect={chooseCard} />}
-        {step === 2 && cardNotice && <p className="lg-card-notice" role="status" aria-live="polite">{cardNotice}</p>}
+        {current.cards && <CardPicker choices={current.cards.choices} label={current.cards.label} selectedId={cards[current.cards.key]} onSelect={(id) => chooseCard(current.cards.key, id)} />}
+        {current.cards && cardNotice && (
+          <p className="lg-card-notice" role="status" aria-live="polite" style={{ left: current.cards.noticeAt[0], top: current.cards.noticeAt[1], width: current.cards.noticeAt[2] }}>{cardNotice}</p>
+        )}
         {current.bars?.map(([x, y, colors, labels]) => <Bars key={`${step}-${x}`} x={x} y={y} colors={colors} labels={labels} />)}
         {current.amount && (
           <>

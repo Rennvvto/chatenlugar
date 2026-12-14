@@ -14,8 +14,8 @@ const termFromPath = (pathname, prefix) => {
   }
 }
 
-// Los pasos de creacion y el backoffice son para quien ya entro con su usuario.
-const needsSession = (pathname) => pathname.startsWith('/crear-usuario') || pathname.startsWith('/usuario')
+// El backoffice es para quien ya entro con su usuario. Crear usuario queda abierto: CREAR USUARIO siempre deriva ahi.
+const needsSession = (pathname) => pathname.startsWith('/usuario')
 
 export default function App() {
   const { pathname } = window.location

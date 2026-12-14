@@ -34,7 +34,7 @@ const OWNED_INFO = [
   [156.5, 'CONCEPTOS INSTANTE'],
   [166.1, 'CARTESIANOS'],
   [175.7, 'HEXÁGONOS'],
-  [185.3, 'CONTENIDO DE CONCEPTO INSTANTE A CAMPANA EN MERCADO'],
+  [185.3, 'CONTENIDO DE CONCEPTO INSTANTE A CAMPAÑA EN MERCADO'],
 ]
 const OWNED_KEYS = [[200.88, 'LLAVERO CIFRADOS'], [211.68, 'DICCIONARIO ABIERTO']]
 const OWNED_MARKET = [
@@ -45,7 +45,7 @@ const OWNED_MARKET = [
   [138.95, 'ORIGEN  :'],
   [148.55, 'DESTINO :'],
   [158.15, 'TOUR : URL : URL : URL : URL : URL :'],
-  [167.75, 'ESQUIRLA TEMATICA EN MERCADO  :'],
+  [167.75, 'ESQUIRLA TEMÁTICA EN MERCADO  :'],
   [190.87, 'SOLICITUD DE USUARIO :'],
   [200.47, 'PUBLICA EN CONCEPTO INSTANTE DE USUARIO :'],
 ]
@@ -102,7 +102,7 @@ function OwnedPanel({ term }) {
       <Box x={385.5} y={41} w={226.5} h={30} fill="#ff0303" />
       <Text x={411.41} y={62.9} size={8.23} color="#fff">TRANSACCIONES  :  TRASPASOS  :  TRANSFERENCIAS</Text>
       {lines(OWNED_MARKET, MARKET_X, 8)}
-      <Text x={MARKET_X} y={229.22} size={8} bold>AGREGAR A HEXAGONO</Text>
+      <Text x={MARKET_X} y={229.22} size={8} bold>AGREGAR A HEXÁGONO</Text>
       <img className="lg-shirt" src={poleraUno} alt="" style={{ left: 666, top: 14.8, width: 160.1, height: 210.8 }} />
     </article>
   )
@@ -120,7 +120,7 @@ function LockedPanel({ term, image }) {
       <Text x={326.64} y={61.28} size={17.86}>COMPRAR  /  PERÍODO DE ESTADÍA</Text>
       {lines(LOCKED_MARKET, MARKET_X, 9.07)}
       <Text x={MARKET_X} y={223.49} size={9.07}>A</Text>
-      <Text x={416.98} y={223.49} size={9.07} bold>GREGAR A HEXAGONO</Text>
+      <Text x={416.98} y={223.49} size={9.07} bold>GREGAR A HEXÁGONO</Text>
       {REDACTIONS.map(([x, y, w]) => <Box key={y} x={x} y={y} w={w} h={8.6} fill="#000" />)}
       <img className="lg-shirt" src={image} alt="" style={{ left: 662, top: 11.8, width: 164, height: 215.9 }} />
     </article>

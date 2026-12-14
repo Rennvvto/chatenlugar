@@ -81,6 +81,6 @@
 .lg-card-choice { position: absolute; display: block; pointer-events: auto; background: transparent; outline: 2px solid transparent; outline-offset: 3px; }
 .lg-card-choice:hover, .lg-card-choice:focus-visible { outline-color: #000; }
 .lg-card-choice.is-selected { outline: 4px solid #000; outline-offset: 4px; }
-.lg-card-notice { position: absolute; left: 277px; top: 525px; width: 514px; margin: 0; font-size: 12px; font-weight: 700; line-height: 15px; text-align: center; }
+.lg-card-notice { position: absolute; margin: 0; font-size: 12px; font-weight: 700; line-height: 15px; text-align: center; }
 
 .lg :focus-visible { outline: 3px solid #000; outline-offset: 3px; }

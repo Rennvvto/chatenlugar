@@ -129,3 +129,17 @@ Habilitar un producto real y ejecutar una compra controlada de bajo monto para v
 - Validaciones: `npm run build`, `node --check server/index.js`, comprobación HTTP local de `/ingresar` y `/crear-usuario/2`, revisión de diff y detector visual de Impeccable superados localmente.
 - Despliegue: Railway `ebc58cbb-b6b7-4842-92a2-24378251812d` exitoso. `https://api-production-abc38.up.railway.app/ingresar`, `/crear-usuario/2` y `/api/health` responden `200`; la salud confirma PostgreSQL conectado.
 - Dominio: Railway lista `www.chatenlugar.cl` como dominio personalizado, pero el 28 de noviembre respondió `404` desde Internet. Se deja pendiente revisar el DNS o proxy del dominio cuando se autorice esa etapa; no se modificó ninguna configuración externa.
+
+## Tildes, CREAR USUARIO y tarjetas en blanco (14 de diciembre de 2026)
+
+Pedidos del CEO por WhatsApp (27 de noviembre) que el ajuste anterior no cubría:
+
+- Tildes y Ñ: el CEO pidió ponerlas porque su teclado no las tiene. Todos los textos de la página quedan con ortografía correcta: CAMPAÑAS, TEMÁTICAS, INFORMACIÓN, HEXÁGONO, INSCRIPCIÓN, INTERÉS, EXPANSIÓN, ACÁ, TRAVÉS, TAMBIÉN, RECTÁNGULO y "¿OLVIDÓ SU CONTRASEÑA?".
+  - En el texto real (PT Sans) se cambió la palabra.
+  - En los textos dibujados con fuentes con licencia (Sathu, Myriad Pro) se agregó la tilde o la virgulilla sobre la letra original del PDF, con la forma de PT Sans (fuente libre).
+  - El ancho de las palabras no cambia, así que ninguna pantalla se corrió.
+- CREAR USUARIO deriva siempre a crear usuario.
+  - Con los campos vacíos lleva directo a `/crear-usuario`.
+  - Con correo y contraseña, registra a la persona antes de seguir.
+  - `/crear-usuario` ya no pide sesión; el backoffice (`/usuario`) sí.
+- Tarjetas coleccionables en blanco: las del primer paso (=3, =4, =5) ahora se pueden seleccionar, con el mismo marco que las tarjetas del segundo paso. Solo una queda elegida, se recuerda durante el flujo y hay que elegir una para avanzar. Las del segundo paso siguen como en el ajuste anterior.

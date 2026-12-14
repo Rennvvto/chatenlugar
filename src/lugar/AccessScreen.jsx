@@ -12,7 +12,8 @@ const nameFromEmail = (email) => {
   return (local.length >= 2 ? local : email).slice(0, 80)
 }
 
-// Acceso de usuario nuevo o ya inscrito: INGRESAR inicia sesion y CREAR USUARIO registra; los dos llevan a los pasos de creacion.
+// Acceso de usuario nuevo o ya inscrito: INGRESAR inicia sesion; los dos botones llevan a los pasos de creacion.
+// CREAR USUARIO deriva siempre a crear usuario (lo pidio el CEO): si hay correo y contrasena, registra antes de seguir.
 // Los avisos de error usan el globo del navegador sobre el campo, porque el diseno no dibuja mensajes.
 export default function AccessScreen() {
   const emailRef = useRef(null)
@@ -32,7 +33,9 @@ export default function AccessScreen() {
     email.setCustomValidity('')
     password.setCustomValidity('')
     setFeedback('')
-    if (busy || !email.reportValidity() || !password.reportValidity()) return
+    if (busy) return
+    if (creating && !email.value.trim() && !password.value) return window.location.assign('/crear-usuario')
+    if (!email.reportValidity() || !password.reportValidity()) return
     if (creating && password.value.length < MIN_PASSWORD) return warn(password, `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`)
     setBusy(true)
     setFeedback(creating ? 'Creando usuario...' : 'Validando acceso...')
