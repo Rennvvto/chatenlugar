@@ -16,7 +16,7 @@ export default function HomeScreen({ term }) {
     return (
       <LugarShell>
         <Anchor side="bottom">
-          <Scene src={inicio} alt="By/AMAROESTUDIO" />
+          <Scene src={inicio} alt="By/AMAROESTUDIO" className="lg-signature" />
         </Anchor>
         <Anchor side="center">
           <SearchBar x={281.6} y={308.5} />
@@ -28,9 +28,9 @@ export default function HomeScreen({ term }) {
   return (
     <LugarShell campaignsOpen>
       <Anchor side="center">
-        <Scene src={mapa} alt="Mapamundi" />
+        <Scene src={mapa} alt="Mapamundi" className="lg-map" />
         <div className="lg-nodes">
-          {PLACE_NODES.map(([x, y], index) => <Dot key={`${x}-${y}`} x={x} y={y} label={`Lugar ${index + 1}`} onClick={() => window.location.assign(conceptUrl(term))} />)}
+          {PLACE_NODES.map(([x, y], index) => <Dot key={`${x}-${y}`} x={x} y={y} order={index} label={`Lugar ${index + 1}`} onClick={() => window.location.assign(conceptUrl(term))} />)}
         </div>
         <SearchBar x={281.6} y={81.5} placeholder={term} alwaysOpen examples={DICTIONARY_EXAMPLES} />
       </Anchor>

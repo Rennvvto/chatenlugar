@@ -1,64 +1,97 @@
 import { useRef, useState } from 'react'
 import { login, register } from '../platform-api'
-import LugarShell, { Anchor, Scene, SearchBar, WordButton } from './LugarShell'
-import acceso from './assets/acceso.svg'
+import LugarShell, { Anchor, Icon, SearchBar } from './LugarShell'
 
-const TEXTS = [[545.12, 482.8, 12.13, 'INGRESAR', { bold: true }], [646.12, 482.8, 12.13, 'CREAR USUARIO', { bold: true }]]
 const MIN_PASSWORD = 8
 
-// La API pide un nombre al registrar; el diseno solo pide usuario y contrasena, asi que se usa la parte del correo antes de la @.
+// La API pide un nombre al registrar; la pantalla solo pide correo y contrasena, asi que se usa la parte del correo antes de la @.
 const nameFromEmail = (email) => {
   const local = email.split('@')[0].trim()
   return (local.length >= 2 ? local : email).slice(0, 80)
 }
 
-// Acceso de usuario nuevo o ya inscrito: INGRESAR inicia sesion y CREAR USUARIO registra; los dos llevan a los pasos de creacion.
-// Los avisos de error usan el globo del navegador sobre el campo, porque el diseno no dibuja mensajes.
+// Acceso de usuario nuevo o ya inscrito. INGRESAR inicia sesion; los dos botones llevan a los pasos de creacion.
+// CREAR USUARIO deriva siempre a crear usuario (lo pidio el CEO): si hay correo y contrasena, registra antes de seguir.
 export default function AccessScreen() {
   const emailRef = useRef(null)
   const passwordRef = useRef(null)
-  const [busy, setBusy] = useState(false)
-  const [feedback, setFeedback] = useState('')
+  const [busy, setBusy] = useState(null)
+  const [status, setStatus] = useState({ text: '', error: false })
+  const [invalid, setInvalid] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
+  const [shaking, setShaking] = useState(false)
 
-  const warn = (input, message) => {
-    setFeedback(message)
-    input.setCustomValidity(message)
-    input.reportValidity()
+  const fail = (field, text) => {
+    setInvalid(field)
+    setStatus({ text, error: true })
+    setShaking(true)
+    ;(field === 'password' ? passwordRef : emailRef).current?.focus()
   }
 
   const submit = async (creating) => {
+    if (busy) return
     const email = emailRef.current
     const password = passwordRef.current
-    email.setCustomValidity('')
-    password.setCustomValidity('')
-    setFeedback('')
-    if (busy || !email.reportValidity() || !password.reportValidity()) return
-    if (creating && password.value.length < MIN_PASSWORD) return warn(password, `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`)
-    setBusy(true)
-    setFeedback(creating ? 'Creando usuario...' : 'Validando acceso...')
+    setInvalid(null)
+    setStatus({ text: '', error: false })
+    if (creating && !email.value.trim() && !password.value) return window.location.assign('/crear-usuario')
+    if (!email.value.trim()) return fail('email', 'Escribe tu correo.')
+    if (!email.checkValidity()) return fail('email', 'Revisa el correo: debe verse como nombre@dominio.cl.')
+    if (!password.value) return fail('password', 'Escribe tu contraseña.')
+    if (creating && password.value.length < MIN_PASSWORD) return fail('password', `La contraseña debe tener al menos ${MIN_PASSWORD} caracteres.`)
+    setBusy(creating ? 'crear' : 'ingresar')
+    setStatus({ text: creating ? 'Creando tu usuario…' : 'Revisando tus datos…', error: false })
     try {
       if (creating) await register({ name: nameFromEmail(email.value), email: email.value, password: password.value })
       else await login({ email: email.value, password: password.value })
-      // Ambos caminos continúan en Crear usuario, como definió el CEO.
       window.location.assign('/crear-usuario')
     } catch (error) {
-      warn(email, error.message)
-      setBusy(false)
+      setBusy(null)
+      fail('email', error.message)
     }
+  }
+
+  const clearField = (field) => {
+    if (invalid === field) setInvalid(null)
+    if (status.error) setStatus({ text: '', error: false })
   }
 
   return (
     <LugarShell>
       <Anchor side="center">
-        <Scene src={acceso} alt="Acceso de usuario" texts={TEXTS} />
-        <form onSubmit={(event) => { event.preventDefault(); submit(false) }}>
-          <input ref={emailRef} className="lg-access-input" style={{ top: 338 }} type="email" required autoComplete="email" aria-describedby="access-feedback" aria-label="Usuario (correo)" onInput={(event) => { event.currentTarget.setCustomValidity(''); setFeedback('') }} />
-          <input ref={passwordRef} className="lg-access-input" style={{ top: 390 }} type="password" required autoComplete="current-password" aria-describedby="access-feedback" aria-label="Contraseña" onInput={(event) => { event.currentTarget.setCustomValidity(''); setFeedback('') }} />
-          <button type="submit" hidden />
+        <form
+          className={`lg-access ${shaking ? 'is-shaking' : ''}`}
+          noValidate
+          aria-labelledby="acceso-titulo"
+          onSubmit={(event) => { event.preventDefault(); submit(false) }}
+          onAnimationEnd={() => setShaking(false)}
+        >
+          <h1 id="acceso-titulo">ACCESO DE USUARIO</h1>
+          <p className="lg-access-hint">Ingresa con tu correo o crea tu usuario nuevo.</p>
+          <label className="lg-field">
+            <span className="lg-field-label">CORREO</span>
+            <span className="lg-input">
+              <Icon name="user" />
+              <input ref={emailRef} type="email" autoComplete="email" placeholder="nombre@dominio.cl" aria-invalid={invalid === 'email'} aria-describedby="acceso-estado" onInput={() => clearField('email')} />
+            </span>
+          </label>
+          <label className="lg-field">
+            <span className="lg-field-label">CONTRASEÑA</span>
+            <span className="lg-input">
+              <Icon name="lock" />
+              <input ref={passwordRef} type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Mínimo 8 caracteres para crear" aria-invalid={invalid === 'password'} aria-describedby="acceso-estado" onInput={() => clearField('password')} />
+              <button className="lg-peek" type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)}>
+                <Icon name={showPassword ? 'eyeOff' : 'eye'} />
+              </button>
+            </span>
+          </label>
+          <div className="lg-access-actions">
+            <button className="lg-btn is-primary" type="submit" disabled={Boolean(busy)}>{busy === 'ingresar' ? 'INGRESANDO…' : 'INGRESAR'}</button>
+            <button className="lg-btn" type="button" disabled={Boolean(busy)} onClick={() => submit(true)}>{busy === 'crear' ? 'CREANDO…' : 'CREAR USUARIO'}</button>
+          </div>
+          <p id="acceso-estado" className={`lg-access-status ${status.error ? 'is-error' : ''}`} role="status" aria-live="polite">{status.text}</p>
+          <button className="lg-access-forgot" type="button" onClick={() => setStatus({ text: 'La recuperación de contraseña todavía no está disponible.', error: false })}>¿Olvidó su contraseña?</button>
         </form>
-        <p id="access-feedback" className="lg-access-feedback" role="status" aria-live="polite">{feedback}</p>
-        <WordButton x={545.12} y={482.8} w={53.54} label="Ingresar" onClick={() => submit(false)} />
-        <WordButton x={646.12} y={482.8} w={86.02} label="Crear usuario" onClick={() => submit(true)} />
         <SearchBar x={281.6} y={81.5} placeholder="CONCEPTO INSTANTE" />
       </Anchor>
     </LugarShell>

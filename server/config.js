@@ -7,9 +7,11 @@ const required = (name, fallback) => {
 }
 
 const appUrl = (process.env.PUBLIC_APP_URL || 'http://127.0.0.1:5173').replace(/\/$/, '')
+// Origenes separados por coma; tambien se aceptan espacios y saltos de linea (asi quedo escrita una vez en Railway
+// y la pagina se vio en blanco). Sin barra final, porque el navegador nunca la envia en Origin.
 const configuredOrigins = (process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5173,http://localhost:5173')
-  .split(',')
-  .map((origin) => origin.trim())
+  .split(/[\s,]+/)
+  .map((origin) => origin.replace(/\/+$/, ''))
   .filter(Boolean)
 
 export const config = {

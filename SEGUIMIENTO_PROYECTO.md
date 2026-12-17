@@ -17,7 +17,8 @@
 
 ## Despliegue actual
 
-- Aplicación pública y API: `https://api-production-abc38.up.railway.app`
+- Aplicación pública: `https://www.chatenlugar.cl` desde el 17 de diciembre de 2026 (ver "Dominio propio" al final). `chatenlugar.cl` sin `www` redirige ahí.
+- Dominio interno de Railway, que sigue funcionando: `https://api-production-abc38.up.railway.app`
 - Salud: `GET /api/health` responde `ok` con PostgreSQL conectado.
 - El frontend compilado se sirve desde el mismo servicio y origen que la API.
 - Credenciales y variables: administradas exclusivamente en Railway.
@@ -129,3 +130,53 @@ Habilitar un producto real y ejecutar una compra controlada de bajo monto para v
 - Validaciones: `npm run build`, `node --check server/index.js`, comprobación HTTP local de `/ingresar` y `/crear-usuario/2`, revisión de diff y detector visual de Impeccable superados localmente.
 - Despliegue: Railway `ebc58cbb-b6b7-4842-92a2-24378251812d` exitoso. `https://api-production-abc38.up.railway.app/ingresar`, `/crear-usuario/2` y `/api/health` responden `200`; la salud confirma PostgreSQL conectado.
 - Dominio: Railway lista `www.chatenlugar.cl` como dominio personalizado, pero el 28 de noviembre respondió `404` desde Internet. Se deja pendiente revisar el DNS o proxy del dominio cuando se autorice esa etapa; no se modificó ninguna configuración externa.
+
+## Tildes, CREAR USUARIO y tarjetas en blanco (14 de diciembre de 2026)
+
+Pedidos del CEO por WhatsApp (27 de noviembre) que el ajuste anterior no cubría:
+
+- Tildes y Ñ: el CEO pidió ponerlas porque su teclado no las tiene. Todos los textos de la página quedan con ortografía correcta: CAMPAÑAS, TEMÁTICAS, INFORMACIÓN, HEXÁGONO, INSCRIPCIÓN, INTERÉS, EXPANSIÓN, ACÁ, TRAVÉS, TAMBIÉN, RECTÁNGULO y "¿OLVIDÓ SU CONTRASEÑA?".
+  - En el texto real (PT Sans) se cambió la palabra.
+  - En los textos dibujados con fuentes con licencia (Sathu, Myriad Pro) se agregó la tilde o la virgulilla sobre la letra original del PDF, con la forma de PT Sans (fuente libre).
+  - El ancho de las palabras no cambia, así que ninguna pantalla se corrió.
+- CREAR USUARIO deriva siempre a crear usuario.
+  - Con los campos vacíos lleva directo a `/crear-usuario`.
+  - Con correo y contraseña, registra a la persona antes de seguir.
+  - `/crear-usuario` ya no pide sesión; el backoffice (`/usuario`) sí.
+- Tarjetas coleccionables en blanco: las del primer paso (=3, =4, =5) ahora se pueden seleccionar, con el mismo marco que las tarjetas del segundo paso. Solo una queda elegida, se recuerda durante el flujo y hay que elegir una para avanzar. Las del segundo paso siguen como en el ajuste anterior.
+
+## Dominio propio (17 de diciembre de 2026)
+
+- `www.chatenlugar.cl` muestra la plataforma de Railway. Los DNS del dominio pasaron de Benza Hosting a Cloudflare (plan gratuito), y en NIC Chile se cambiaron los servidores de nombres a los de Cloudflare. El hosting de Benza se dio de baja.
+- `www` apunta a Railway con un CNAME sin proxy, para que Railway emita su propio certificado. La raíz `chatenlugar.cl` redirige con 301 a `https://www.chatenlugar.cl`, conservando la ruta.
+- El dominio no tiene correo: SPF `-all` y DMARC `reject` evitan correos falsos a su nombre.
+- Variables en Railway:
+  - `PUBLIC_APP_URL=https://www.chatenlugar.cl`, por lo que los retornos de Flow llegan al dominio nuevo.
+  - `CLIENT_ORIGIN` incluye `www`, la raíz, el dominio de Railway y los locales.
+- La página quedó en blanco al principio porque `CLIENT_ORIGIN` estaba escrita con saltos de línea y el servidor rechazaba con 500 los archivos de la propia página. Desde este cambio:
+  - `CLIENT_ORIGIN` acepta comas, espacios o saltos de línea.
+  - El dominio propio del servicio siempre está permitido, así que un dominio nuevo ya no deja la página en blanco.
+  - Un origen ajeno recibe la respuesta sin permiso CORS, en vez de un error 500.
+- Pendientes:
+  - Activar la verificación en dos pasos en la cuenta de Cloudflare.
+  - Hacer un pago de prueba con Flow en el dominio nuevo.
+  - Que la empresa revise con Benza las facturas antiguas que figuran vencidas.
+
+## Pulido visual (17 de diciembre de 2026)
+
+- A pedido del equipo, la plataforma deja de seguir los PDF de forma literal en lo visual. Mantiene la distribución, el azul, el negro y los textos, y agrega un estilo de bloques gráficos:
+  - borde negro y sombra negra dura desplazada, más grande al pasar el puntero y más chica al presionar;
+  - esquinas redondeadas moderadas;
+  - sombra azul tinta sobre los fondos negros y azules.
+- Acceso: es una tarjeta con título, campos con ícono, botón para mostrar la contraseña, botones INGRESAR y CREAR USUARIO con forma, y mensajes de error claros en la misma tarjeta.
+- Pasos de creación:
+  - Los paneles, las flechas y GUARDAR dejaron de ser parte del dibujo: ahora son elementos con sombra y estados.
+  - Al avanzar, el paso entra desde la derecha; al volver, desde la izquierda.
+  - Las tarjetas elegidas muestran un anillo.
+  - Las tarjetas del segundo paso se elevan al pasar el puntero.
+- Movimiento:
+  - Al buscar, el buscador viaja a su nuevo lugar y los nodos caen sobre el mapa.
+  - El menú de CAMPAÑAS entra y sale por la izquierda, y los desplegables se abren con una caída corta.
+  - La barra del backoffice se desliza entre opciones.
+  - Las fichas del concepto entran en cascada.
+- Con "reducir movimiento" activado en el sistema no hay desplazamientos: quedan los fundidos y los cambios de color y estado.

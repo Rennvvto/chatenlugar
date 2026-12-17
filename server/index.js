@@ -27,13 +27,17 @@ const clientBuildDirectory = path.resolve(serverDirectory, '../dist')
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
 app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }))
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || config.clientOrigins.includes(origin)) return callback(null, true)
-    return callback(new Error('Origen no permitido por CORS.'))
-  },
-  methods: ['GET', 'POST', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+// El propio sitio siempre esta permitido, con cualquier dominio que apunte al servicio: el navegador pide los
+// archivos de la pagina con Origin y, si se rechazaban, la pagina quedaba en blanco. Un origen ajeno no recibe
+// permiso CORS (el navegador lo bloquea), pero tampoco provoca un error 500.
+app.use(cors((req, callback) => {
+  const origin = req.header('Origin')
+  const sameSite = origin === `${req.protocol}://${req.get('host')}`
+  callback(null, {
+    origin: !origin || sameSite || config.clientOrigins.includes(origin),
+    methods: ['GET', 'POST', 'PATCH', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
 }))
 app.use(express.json({ limit: '1mb' }))
 app.use(express.urlencoded({ extended: false, limit: '1mb' }))

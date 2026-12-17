@@ -34,7 +34,7 @@ const OWNED_INFO = [
   [156.5, 'CONCEPTOS INSTANTE'],
   [166.1, 'CARTESIANOS'],
   [175.7, 'HEXÁGONOS'],
-  [185.3, 'CONTENIDO DE CONCEPTO INSTANTE A CAMPANA EN MERCADO'],
+  [185.3, 'CONTENIDO DE CONCEPTO INSTANTE A CAMPAÑA EN MERCADO'],
 ]
 const OWNED_KEYS = [[200.88, 'LLAVERO CIFRADOS'], [211.68, 'DICCIONARIO ABIERTO']]
 const OWNED_MARKET = [
@@ -45,7 +45,7 @@ const OWNED_MARKET = [
   [138.95, 'ORIGEN  :'],
   [148.55, 'DESTINO :'],
   [158.15, 'TOUR : URL : URL : URL : URL : URL :'],
-  [167.75, 'ESQUIRLA TEMATICA EN MERCADO  :'],
+  [167.75, 'ESQUIRLA TEMÁTICA EN MERCADO  :'],
   [190.87, 'SOLICITUD DE USUARIO :'],
   [200.47, 'PUBLICA EN CONCEPTO INSTANTE DE USUARIO :'],
 ]
@@ -86,9 +86,9 @@ function PanelBase({ color, term }) {
 }
 
 // Ficha de quien compro la polera o el fardo: primera opcion del ejemplo en el diseno.
-function OwnedPanel({ term }) {
+function OwnedPanel({ term, order }) {
   return (
-    <article className="lg-panel">
+    <article className="lg-panel" style={{ '--i': order }}>
       <PanelBase color="#ff0303" term={term} />
       <i className="lg-rule" style={{ top: 36.5 }} />
       <i className="lg-rule" style={{ top: 68.5 }} />
@@ -102,16 +102,16 @@ function OwnedPanel({ term }) {
       <Box x={385.5} y={41} w={226.5} h={30} fill="#ff0303" />
       <Text x={411.41} y={62.9} size={8.23} color="#fff">TRANSACCIONES  :  TRASPASOS  :  TRANSFERENCIAS</Text>
       {lines(OWNED_MARKET, MARKET_X, 8)}
-      <Text x={MARKET_X} y={229.22} size={8} bold>AGREGAR A HEXAGONO</Text>
+      <Text x={MARKET_X} y={229.22} size={8} bold>AGREGAR A HEXÁGONO</Text>
       <img className="lg-shirt" src={poleraUno} alt="" style={{ left: 666, top: 14.8, width: 160.1, height: 210.8 }} />
     </article>
   )
 }
 
 // Ficha sin compra: la informacion queda oculta, segunda opcion del ejemplo en el diseno.
-function LockedPanel({ term, image }) {
+function LockedPanel({ term, image, order }) {
   return (
-    <article className="lg-panel">
+    <article className="lg-panel" style={{ '--i': order }}>
       <PanelBase color="#ff9700" term={term} />
       {lines(LOCKED_INFO, INFO_X, 8)}
       <Box x={247} y={72} w={139} h={139} fill="#fff" stroke={1} />
@@ -120,7 +120,7 @@ function LockedPanel({ term, image }) {
       <Text x={326.64} y={61.28} size={17.86}>COMPRAR  /  PERÍODO DE ESTADÍA</Text>
       {lines(LOCKED_MARKET, MARKET_X, 9.07)}
       <Text x={MARKET_X} y={223.49} size={9.07}>A</Text>
-      <Text x={416.98} y={223.49} size={9.07} bold>GREGAR A HEXAGONO</Text>
+      <Text x={416.98} y={223.49} size={9.07} bold>GREGAR A HEXÁGONO</Text>
       {REDACTIONS.map(([x, y, w]) => <Box key={y} x={x} y={y} w={w} h={8.6} fill="#000" />)}
       <img className="lg-shirt" src={image} alt="" style={{ left: 662, top: 11.8, width: 164, height: 215.9 }} />
     </article>
@@ -148,8 +148,8 @@ export default function ConceptScreen({ term }) {
           <Dot x={6.5} y={0} size={20} />
           <div className="lg-feed-list">
             {Array.from({ length: count }, (_, index) => index === 0
-              ? <OwnedPanel key={index} term={term} />
-              : <LockedPanel key={index} term={term} image={index % 2 ? poleraDos : poleraUno} />)}
+              ? <OwnedPanel key={index} term={term} order={0} />
+              : <LockedPanel key={index} term={term} image={index % 2 ? poleraDos : poleraUno} order={index < 2 ? index : (index - 2) % PANELS_PER_PAGE} />)}
           </div>
           <div ref={endRef} className="lg-feed-end" />
         </div>

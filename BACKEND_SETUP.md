@@ -22,6 +22,6 @@ Comprueba la conexión en `http://127.0.0.1:3001/api/health`.
 
 ## Railway
 
-En Railway se crea un servicio PostgreSQL y un servicio Node para esta API. Sus variables mínimas son `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, `NODE_ENV=production` y `PORT`. `DATABASE_URL` debe ser la referencia interna de PostgreSQL que entrega Railway; nunca se sube al repositorio. Al arrancar, la API comprueba de forma idempotente el esquema y los datos iniciales antes de atender peticiones; así los reinicios no dejan una base sin tablas. El endpoint de comprobación es `/api/health`.
+En Railway se crea un servicio PostgreSQL y un servicio Node para esta API. Sus variables mínimas son `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, `NODE_ENV=production` y `PORT`. `CLIENT_ORIGIN` lista los sitios externos que pueden llamar a la API, separados por coma (también acepta espacios o saltos de línea); el propio dominio del servicio siempre está permitido. `DATABASE_URL` debe ser la referencia interna de PostgreSQL que entrega Railway; nunca se sube al repositorio. Al arrancar, la API comprueba de forma idempotente el esquema y los datos iniciales antes de atender peticiones; así los reinicios no dejan una base sin tablas. El endpoint de comprobación es `/api/health`.
 
 La siguiente etapa será conectar la interfaz React con los endpoints de acceso y perfil, eliminando definitivamente el almacenamiento de cuentas en el navegador.
