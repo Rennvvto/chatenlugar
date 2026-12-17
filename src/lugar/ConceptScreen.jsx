@@ -86,9 +86,9 @@ function PanelBase({ color, term }) {
 }
 
 // Ficha de quien compro la polera o el fardo: primera opcion del ejemplo en el diseno.
-function OwnedPanel({ term }) {
+function OwnedPanel({ term, order }) {
   return (
-    <article className="lg-panel">
+    <article className="lg-panel" style={{ '--i': order }}>
       <PanelBase color="#ff0303" term={term} />
       <i className="lg-rule" style={{ top: 36.5 }} />
       <i className="lg-rule" style={{ top: 68.5 }} />
@@ -109,9 +109,9 @@ function OwnedPanel({ term }) {
 }
 
 // Ficha sin compra: la informacion queda oculta, segunda opcion del ejemplo en el diseno.
-function LockedPanel({ term, image }) {
+function LockedPanel({ term, image, order }) {
   return (
-    <article className="lg-panel">
+    <article className="lg-panel" style={{ '--i': order }}>
       <PanelBase color="#ff9700" term={term} />
       {lines(LOCKED_INFO, INFO_X, 8)}
       <Box x={247} y={72} w={139} h={139} fill="#fff" stroke={1} />
@@ -148,8 +148,8 @@ export default function ConceptScreen({ term }) {
           <Dot x={6.5} y={0} size={20} />
           <div className="lg-feed-list">
             {Array.from({ length: count }, (_, index) => index === 0
-              ? <OwnedPanel key={index} term={term} />
-              : <LockedPanel key={index} term={term} image={index % 2 ? poleraDos : poleraUno} />)}
+              ? <OwnedPanel key={index} term={term} order={0} />
+              : <LockedPanel key={index} term={term} image={index % 2 ? poleraDos : poleraUno} order={index < 2 ? index : (index - 2) % PANELS_PER_PAGE} />)}
           </div>
           <div ref={endRef} className="lg-feed-end" />
         </div>

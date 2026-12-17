@@ -26,8 +26,8 @@ export default function ProfileScreen() {
     <LugarShell>
       <Anchor side="center">
         <Scene src={usuario} alt="Backoffice" texts={TEXTS} />
-        {/* Invierte los colores bajo la barra: letras negras sobre blanco pasan a blancas sobre negro, como en el dibujo. */}
-        <i className="lg-invert" aria-hidden="true" style={{ left: barX, top: barY, width: 146, height: 16 }} />
+        {/* Invierte los colores bajo la barra: letras negras sobre blanco pasan a blancas sobre negro, como en el dibujo. Se desliza a la opcion. */}
+        <i className="lg-invert" aria-hidden="true" style={{ transform: `translate(${barX}px, ${barY}px)`, width: 146, height: 16 }} />
         {MENU.map((label, index) => (
           <HitButton
             key={label}

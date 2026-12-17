@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import LugarShell, { Anchor, ArrowButton, Box, HitButton, Scene, SearchBar, Text, WordButton } from './LugarShell'
+import LugarShell, { Anchor, ArrowButton, Box, HitButton, SaveButton, Scene, SearchBar, Sheet, Text } from './LugarShell'
 import pasoLugar from './assets/paso-lugar.svg'
 import lugarTalca from './assets/lugar-talca.svg'
 import pasoDiccionario from './assets/paso-diccionario.svg'
@@ -26,16 +26,16 @@ const PRODUCTS_NOTE = ['ACÁ PONER TODOS', 'LOS PRODUCTOS QUE', 'SON POLERAS TEM
 const ARROWS = { back: [186.8, 577.65], next: [935.8, 577.65] }
 // Tarjetas coleccionables en blanco del primer paso (=3, =4, =5): el CEO pidio que se puedan seleccionar.
 const BLANK_CARD_CHOICES = [
-  { id: 'en-blanco-3', label: 'Tarjeta coleccionable en blanco =3', x: 190.5, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
-  { id: 'en-blanco-4', label: 'Tarjeta coleccionable en blanco =4', x: 458.03, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
-  { id: 'en-blanco-5', label: 'Tarjeta coleccionable en blanco =5', x: 725.56, y: 318.61, w: 223.91, h: 264.22, radius: 11.56 },
+  { id: 'en-blanco-3', label: 'Tarjeta coleccionable en blanco =3', x: 190.5, y: 318.61, w: 223.91, h: 264.22, radius: 11.56, drawn: true },
+  { id: 'en-blanco-4', label: 'Tarjeta coleccionable en blanco =4', x: 458.03, y: 318.61, w: 223.91, h: 264.22, radius: 11.56, drawn: true },
+  { id: 'en-blanco-5', label: 'Tarjeta coleccionable en blanco =5', x: 725.56, y: 318.61, w: 223.91, h: 264.22, radius: 11.56, drawn: true },
 ]
 const CARD_CHOICES = [
-  { id: 'tarjeta-1', label: 'Tarjeta coleccionable 1', x: 277.5, y: 373.5, w: 97.74, h: 131.35 },
-  { id: 'tarjeta-2', label: 'Tarjeta coleccionable 2', x: 382.5, y: 373.54, w: 98.28, h: 132.07 },
-  { id: 'tarjeta-3', label: 'Tarjeta coleccionable 3', x: 485.22, y: 373.99, w: 98.28, h: 132.07 },
-  { id: 'tarjeta-4', label: 'Tarjeta coleccionable 4', x: 589.5, y: 373.5, w: 98.22, h: 132 },
-  { id: 'tarjeta-5', label: 'Tarjeta coleccionable 5', x: 693.06, y: 373.5, w: 98.22, h: 132 },
+  { id: 'tarjeta-1', label: 'Tarjeta coleccionable 1', image: tarjetaUno, x: 277.5, y: 373.5, w: 97.74, h: 131.35 },
+  { id: 'tarjeta-2', label: 'Tarjeta coleccionable 2', image: tarjetaDos, x: 382.5, y: 373.54, w: 98.28, h: 132.07 },
+  { id: 'tarjeta-3', label: 'Tarjeta coleccionable 3', image: tarjetaTres, x: 485.22, y: 373.99, w: 98.28, h: 132.07 },
+  { id: 'tarjeta-4', label: 'Tarjeta coleccionable 4', image: tarjetaCuatro, x: 589.5, y: 373.5, w: 98.22, h: 132 },
+  { id: 'tarjeta-5', label: 'Tarjeta coleccionable 5', image: tarjetaCinco, x: 693.06, y: 373.5, w: 98.22, h: 132 },
 ]
 const BLACK_BARS = ['#000', '#000', '#000', '#000', '#000']
 const CAMPAIGN_BARS = ['#000', '#000', '#afafaf', '#000', '#000']
@@ -50,12 +50,16 @@ const UNIVERSE_LABELS = [
 ]
 const ALSO_LABELS = [18.81, 50.81, 86.81, 126.82, 162.82].map((y) => [16.11, y, 'TAMBIÉN', '#fff'])
 
+// Panel blanco de cada paso, como rectangulo del PDF: [x, y, ancho, alto]. El primer paso es mas alto.
+const SHEET = [165.5, 280.5, 805, 316]
+
 // Un paso por pagina del PDF, en el orden de la lista tabulada (>SELECCIONAR LUGAR ... >CREAR HEXAGONO).
-// save es la palabra GUARDAR dibujada en el panel: [x, y, ancho].
+// save es donde el PDF escribio GUARDAR: [x, y, ancho]; back y next, donde dibujo las flechas < y >.
 const STEPS = [
   {
     art: pasoLugar,
     alt: 'Seleccionar lugar o inscribir lugar',
+    sheet: [165.5, 174, 805, 456],
     places: true,
     cards: { key: 'blankCardId', choices: BLANK_CARD_CHOICES, label: 'Selecciona una tarjeta coleccionable en blanco', notice: 'Selecciona una tarjeta coleccionable en blanco antes de continuar.', noticeAt: [190.5, 593, 759.06] },
     next: [943.8, 611.65],
@@ -63,7 +67,6 @@ const STEPS = [
   {
     art: pasoDiccionario,
     alt: 'Selecciona la tarjeta coleccionable que sea de interés del mazo temático',
-    images: [[tarjetaUno, 277.5, 373.5, 97.74, 131.35], [tarjetaDos, 382.5, 373.54, 98.28, 132.07], [tarjetaTres, 485.22, 373.99, 98.28, 132.07], [tarjetaCuatro, 589.5, 373.5, 98.22, 132], [tarjetaCinco, 693.06, 373.5, 98.22, 132]],
     cards: { key: 'cardId', choices: CARD_CHOICES, label: 'Selecciona una tarjeta coleccionable', notice: 'Selecciona una tarjeta coleccionable antes de continuar.', noticeAt: [277, 525, 514] },
     back: [194.8, 576.65],
     next: [943.8, 576.65],
@@ -187,7 +190,7 @@ function PlacePicker() {
             </>
           )}
         {rows.map(([label, onClick, disabled], index) => (
-          <Box key={label} x={0} y={28 + index * 26} w={427} h={29} fill="#fff" stroke={3}>
+          <Box key={label} x={0} y={28 + index * 26} w={427} h={29} fill="#fff" stroke={3} className="lg-option">
             <Text x={19.89} y={17.92} size={12.13} bold>{label}</Text>
             <HitButton x={0} y={0} w={427} h={29} label={label} onClick={onClick} disabled={disabled} />
           </Box>
@@ -231,13 +234,15 @@ function CardPicker({ choices, label, selectedId, onSelect }) {
         return (
           <button
             key={card.id}
-            className={`lg-card-choice ${selected ? 'is-selected' : ''}`}
+            className={`lg-card-choice ${card.drawn ? 'is-drawn' : ''} ${selected ? 'is-selected' : ''}`}
             type="button"
             style={{ left: card.x - 3, top: card.y - 3, width: card.w + 6, height: card.h + 6, borderRadius: card.radius && card.radius + 3 }}
             aria-pressed={selected}
             aria-label={`${card.label}${selected ? ', seleccionada' : ''}`}
             onClick={() => onSelect(card.id)}
-          />
+          >
+            {card.image && <img src={card.image} alt="" />}
+          </button>
         )
       })}
     </div>
@@ -248,12 +253,20 @@ function CardPicker({ choices, label, selectedId, onSelect }) {
 // y sigue al paso siguiente; al terminar el ultimo se llega al backoffice del usuario (/usuario).
 export default function IngresarScreen() {
   const [step, setStep] = useState(stepFromPath)
+  // Direccion del ultimo cambio de paso: el panel entra desde la derecha al avanzar y desde la izquierda al volver.
+  const [direction, setDirection] = useState('none')
+  const stepRef = useRef(step)
+  stepRef.current = step
   const [amount, setAmount] = useState(() => readFlow().amount ?? '')
   const [cards, setCards] = useState(() => ({ blankCardId: readFlow().blankCardId ?? '', cardId: readFlow().cardId ?? '' }))
   const [cardNotice, setCardNotice] = useState('')
 
   useEffect(() => {
-    const onPop = () => setStep(stepFromPath())
+    const onPop = () => {
+      const next = stepFromPath()
+      setDirection(next > stepRef.current ? 'next' : 'back')
+      setStep(next)
+    }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
@@ -262,6 +275,7 @@ export default function IngresarScreen() {
     if (next > STEPS.length) return window.location.assign('/usuario')
     window.history.pushState(null, '', next === 1 ? '/crear-usuario' : `/crear-usuario/${next}`)
     setCardNotice('')
+    setDirection(next > step ? 'next' : 'back')
     setStep(next)
   }
 
@@ -283,25 +297,29 @@ export default function IngresarScreen() {
     saveFlow({ [key]: nextCardId })
   }
 
+  const [sheetX, sheetY, sheetW, sheetH] = current.sheet ?? SHEET
   return (
     <LugarShell>
       <Anchor side="center">
-        <Scene key={step} src={current.art} alt={current.alt} images={current.images} texts={current.texts} />
-        {current.places && <PlacePicker />}
-        {current.cards && <CardPicker choices={current.cards.choices} label={current.cards.label} selectedId={cards[current.cards.key]} onSelect={(id) => chooseCard(current.cards.key, id)} />}
-        {current.cards && cardNotice && (
-          <p className="lg-card-notice" role="status" aria-live="polite" style={{ left: current.cards.noticeAt[0], top: current.cards.noticeAt[1], width: current.cards.noticeAt[2] }}>{cardNotice}</p>
-        )}
-        {current.bars?.map(([x, y, colors, labels]) => <Bars key={`${step}-${x}`} x={x} y={y} colors={colors} labels={labels} />)}
-        {current.amount && (
-          <>
-            <input className="lg-amount" inputMode="numeric" placeholder="999.666.666.666" aria-label="Monto para minado" value={amount} onChange={(event) => setAmount(formatAmount(event.target.value))} />
-            <HitButton x={779.5} y={482} w={156} h={27} label="Guardar monto" onClick={() => saveFlow({ amount })} />
-          </>
-        )}
-        {current.save && <WordButton x={current.save[0]} y={current.save[1]} w={current.save[2]} label="Guardar" onClick={saveAndContinue} />}
-        {current.back && <ArrowButton x={current.back[0]} y={current.back[1]} label="Paso anterior" onClick={() => goTo(step - 1)} />}
-        <ArrowButton x={current.next[0]} y={current.next[1]} label="Paso siguiente" onClick={saveAndContinue} />
+        <div className="lg-step" key={step} data-dir={direction}>
+          <Sheet x={sheetX} y={sheetY} w={sheetW} h={sheetH} />
+          <Scene src={current.art} alt={current.alt} images={current.images} texts={current.texts} />
+          {current.places && <PlacePicker />}
+          {current.cards && <CardPicker choices={current.cards.choices} label={current.cards.label} selectedId={cards[current.cards.key]} onSelect={(id) => chooseCard(current.cards.key, id)} />}
+          {current.cards && cardNotice && (
+            <p className="lg-card-notice" role="status" aria-live="polite" style={{ left: current.cards.noticeAt[0], top: current.cards.noticeAt[1], width: current.cards.noticeAt[2] }}>{cardNotice}</p>
+          )}
+          {current.bars?.map(([x, y, colors, labels]) => <Bars key={`${step}-${x}`} x={x} y={y} colors={colors} labels={labels} />)}
+          {current.amount && (
+            <>
+              <input className="lg-amount" inputMode="numeric" placeholder="999.666.666.666" aria-label="Monto para minado" value={amount} onChange={(event) => setAmount(formatAmount(event.target.value))} />
+              <HitButton x={779.5} y={482} w={156} h={27} label="Guardar monto" className="lg-amount-save" onClick={() => saveFlow({ amount })} />
+            </>
+          )}
+          {current.save && <SaveButton x={current.save[0]} y={current.save[1]} w={current.save[2]} onClick={saveAndContinue} />}
+          {current.back && <ArrowButton x={current.back[0]} y={current.back[1]} direction="back" label="Paso anterior" onClick={() => goTo(step - 1)} />}
+          <ArrowButton x={current.next[0]} y={current.next[1]} direction="next" label="Paso siguiente" onClick={saveAndContinue} />
+        </div>
         <SearchBar key={`buscar-${step}`} x={281.6} y={81.5} placeholder="CONCEPTO INSTANTE" alwaysOpen={Boolean(current.openSearch)} />
       </Anchor>
     </LugarShell>

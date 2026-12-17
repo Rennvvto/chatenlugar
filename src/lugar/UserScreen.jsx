@@ -1,4 +1,4 @@
-import LugarShell, { Anchor, Scene, SearchBar, Text } from './LugarShell'
+import LugarShell, { Anchor, Scene, SearchBar, Sheet, Text } from './LugarShell'
 import usuarioBy from './assets/usuario-by.svg'
 
 const TEXTS = [
@@ -72,6 +72,7 @@ export default function UserScreen() {
   return (
     <LugarShell>
       <Anchor side="center">
+        <Sheet x={88.18} y={175.81} w={948.87} h={473.69} square />
         <Scene src={usuarioBy} alt="Página del usuario" texts={TEXTS} />
         <SearchBar x={273.6} y={74.5} initialValue="CONCEPTO INSTANTE" />
         <label className="lg-hex-picker" style={{ left: 1066.1, top: 127.2, width: 45.5, height: 19.7 }}>
